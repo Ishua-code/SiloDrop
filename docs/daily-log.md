@@ -17,3 +17,7 @@ Date         | Finished      |  What broke   | What I learned  |
 27/11/2026  | Downloaded the ClamAV 1.4 and wrote the new app.py and the Dockerfile | The dnf minimalistic cmds alone broke(like search, which all these keywords did not exist)  | I learnt the temporary docker build command and visually noticed the ClamAV test results for normal file and EICAR file 
 
 29/11/2026   | Real pipeline built with scanner and aws | Policy never attached (SQS trigger failed), function stuck at 128 MB/3 s (killed), `status` vs `scan_status` mismatch (silent), ECR push timed out (retry fixed it), plus two typos (`test-evenf.json`, PowerShell `$?`), and your deliberate 512 MB and zero-byte break tests. | I learnt to create role, attach poliies...understood the workflow of the pipeline...what to crete to do next...i can visualize and do the next steps easily |
+
+29/11/2026   | Now built the security force of the SiloDrop, which is tenant based roles and the removed the s3:PutObject full beckets pocily to presign and only set to tenant only uploads | ntg broke | I leant the security importance for each tenant, and here came the session based policy, where every tenant will have the same execution role (like a template), but the session policy will allows only the particular tenant upload only |
+
+
