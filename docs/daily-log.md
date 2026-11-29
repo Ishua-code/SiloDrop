@@ -20,4 +20,4 @@ Date         | Finished      |  What broke   | What I learned  |
 
 29/11/2026   | Now built the security force of the SiloDrop, which is tenant based roles and the removed the s3:PutObject full beckets pocily to presign and only set to tenant only uploads | ntg broke | I leant the security importance for each tenant, and here came the session based policy, where every tenant will have the same execution role (like a template), but the session policy will allows only the particular tenant upload only |
 
-
+29/11/2026   | DLQ , created a DQL and connected it with source queue with maxReceiveCount=3  | I actually thought the cloudWatch woukd have the test, but it was not there (visibility timeout), then it was in the messages in flight | I learnt why we use DLQ ans and it explains the fail-closed our scanner raises an error on anything except exit codes 0 or 1. That means "could not scan" now ends up in the DLQ. The rule stays the same: an unscanned file never gets a CLEAN record. The DLQ just makes those files visible.
