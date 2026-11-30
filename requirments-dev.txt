@@ -1,0 +1,3 @@
+pytest
+moto[dynamodb,s3,sqs,sts]
+boto3
