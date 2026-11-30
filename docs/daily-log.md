@@ -22,4 +22,7 @@ Date         | Finished      |  What broke   | What I learned  |
 
 29/11/2026   | DLQ , created a DQL and connected it with source queue with maxReceiveCount=3  | I actually thought the cloudWatch woukd have the test, but it was not there (visibility timeout), then it was in the messages in flight | I learnt why we use DLQ ans and it explains the fail-closed our scanner raises an error on anything except exit codes 0 or 1. That means "could not scan" now ends up in the DLQ. The rule stays the same: an unscanned file never gets a CLEAN record. The DLQ just makes those files visible.
 
-29/11/2026   | I created a quarantune bucket and a audit log dynamodb and updated the scanner policy | Policies attached wrong | I learnt how to segregate the clean and infected files and the audit logs which is the primary log that cant be overwritten by anybody
+29/11/2026   | I created a quarantune bucket and a audit log dynamodb and updated the scanner policy | Policies attached wrong | I learnt how to segregate the clean and infected files and the audit logs which is the primary log that cant be overwritten by anybody, and the EICAR file went to quarantine too
+
+30/11/2026   |  I creted tge SNS topic , and three alarms - DLQ Alarm, Scanner Error Alarm, and the Infected file Alarm  | ntg broke | I learnt the CloudWatch metrics and the alarm creation and testes all three alarms and email received to all three tests
+
