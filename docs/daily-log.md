@@ -26,3 +26,6 @@ Date         | Finished      |  What broke   | What I learned  |
 
 30/11/2026   |  I creted tge SNS topic , and three alarms - DLQ Alarm, Scanner Error Alarm, and the Infected file Alarm  | ntg broke | I learnt the CloudWatch metrics and the alarm creation and testes all three alarms and email received to all three tests
 
+30/11/2026   | I created the test_scanner.py file | the tmp folder in scanner was the problem, the windows did not accept it, so in the test_scanner changed env for this | I learnt about the pytest, moto and the Continous integration withe tests passed, also tried to break it purposly and it workdes too
+
+1/12/2026    | I created the terraform file, with variables, versions, outputs, storage and the .tfvars and .tfstate | Mismatched variable name | I learnt how the terraform file works and how i did that without interuptimg the works i done manually
