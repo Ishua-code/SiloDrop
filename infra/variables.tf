@@ -31,3 +31,31 @@ variable "max_receive_count" {
   description = "Failed receives before a message moves to the dead-letter queue"
   default     = 3
 }
+
+variable "presign_handler" {
+  type        = string
+  description = "Python file name (without .py) + function name for the presign Lambda. Check the file name inside src/presign"
+  default     = "lambda_function.lambda_handler"
+}
+
+variable "scanner_ecr_repo" {
+  type        = string
+  description = "Existing ECR repository that already holds the scanner image (Terraform reuses it, it does not rebuild it)"
+  default     = "silodrop-scanner"
+}
+
+variable "scanner_image_tag" {
+  type        = string
+  description = "Tag of the scanner image in that repository (check the tag in the ECR console)"
+  default     = "latest"
+}
+
+variable "alert_email" {
+  type        = string
+  description = "Email address that receives alarm notifications. Put it in terraform.tfvars (git ignores that file)"
+
+  validation {
+    condition     = can(regex("@", var.alert_email))
+    error_message = "Enter a valid email address."
+  }
+}

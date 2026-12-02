@@ -25,3 +25,11 @@ output "dlq_url" {
 output "alerts_topic_arn" {
   value = aws_sns_topic.alerts.arn
 }
+
+output "presign_function_name" {
+  value = aws_lambda_function.presign.function_name
+}
+
+output "scanner_function_name" {
+  value = aws_lambda_function.scanner.function_name
+}
