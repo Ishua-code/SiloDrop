@@ -1,0 +1,54 @@
+name: Deploy scanner image
+
+# Manual only: you press the button. Nothing deploys by accident.
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # lets the job ask GitHub for its OIDC token (this is what replaces a stored key)
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ap-south-1
+      ECR_REPOSITORY: silodrop-scanner
+      FUNCTION_NAME: silodrop-scanner
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --provenance=false -t scanner-build src/scanner
+
+      - name: Test the image before it goes anywhere
+        run: docker run --rm --entrypoint sh -v "$PWD/tests:/tests" scanner-build /tests/container_test.sh
+
+      - name: Get temporary AWS credentials (OIDC, no stored key)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Push image (commit id tag and latest)
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          docker tag scanner-build "$REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
+          docker tag scanner-build "$REGISTRY/$ECR_REPOSITORY:latest"
+          docker push "$REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
+          docker push "$REGISTRY/$ECR_REPOSITORY:latest"
+
+      - name: Point the Lambda at the new image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          aws lambda update-function-code \
+            --function-name "$FUNCTION_NAME" \
+            --image-uri "$REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
+          aws lambda wait function-updated --function-name "$FUNCTION_NAME"
+          echo "Deployed commit $GITHUB_SHA"

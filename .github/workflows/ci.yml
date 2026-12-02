@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# This workflow has no AWS access and uses no secrets, so it is safe to run on pull requests.
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    # Layer 1: logic tests with mocked AWS (moto) and a faked ClamAV result
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  terraform-checks:
+    # Formatting and syntax of both Terraform stacks. No AWS access, no state needed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Format check
+        run: terraform fmt -check -recursive
+        working-directory: infra
+      - name: Validate main stack
+        run: |
+          terraform init -backend=false
+          terraform validate
+        working-directory: infra
+      - name: Validate bootstrap stack
+        run: |
+          terraform init -backend=false
+          terraform validate
+        working-directory: infra/bootstrap
+
+  container-test:
+    # Layer 2: the real image with the real ClamAV; EICAR is created inside the container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build scanner image
+        run: docker build --provenance=false -t scanner-test src/scanner
+      - name: Run checks inside the image
+        run: docker run --rm --entrypoint sh -v "$PWD/tests:/tests" scanner-test /tests/container_test.sh
