@@ -6,7 +6,7 @@ from botocore.config import Config
 from botocore.exceptions import ClientError
 
 logger = logging.getLogger()
-logger.setLevel(logging.INFO)
+logger.setLevel(logging.INFO)  # keep at INFO: DEBUG makes botocore log the session token
 
 # Environment variables
 BUCKET = os.environ["BUCKET_NAME"]
@@ -39,8 +39,11 @@ def lambda_handler(event, context):
     if not isinstance(filename, str):
         return response(400, {"error": "Invalid filename"})
 
-    # Remove slashes so the key cannot escape the tenant prefix
-    filename = filename.replace("/", "").replace("\\", "").strip()
+    # Reject path separators outright instead of silently rewriting the name
+    if "/" in filename or "\\" in filename:
+        return response(400, {"error": "Invalid filename"})
+
+    filename = filename.strip()
 
     if not filename or filename.startswith(".") or len(filename) > MAX_FILENAME_LEN:
         return response(400, {"error": "Invalid filename"})
@@ -66,11 +69,11 @@ def lambda_handler(event, context):
             Policy=json.dumps(session_policy)
         )
     except ClientError as e:
-        # Log the real reason for you; return nothing detailed to the caller
+        # Log the real reason for us; return nothing detailed to the caller
         logger.error("AssumeRole failed: %s", e.response["Error"]["Code"])
         return response(500, {"error": "Could not create upload URL"})
 
-    # STEP 4: Extract temporary credentials and build the S3 client
+    # STEP 4: Extract temporary credentials and build a regional S3 client
     credentials = assumed_role["Credentials"]
 
     s3 = boto3.client(
