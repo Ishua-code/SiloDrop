@@ -19,3 +19,12 @@ variable "deploy_function_name" {
   description = "The one Lambda function the pipeline may update (the hand-built scanner)"
   default     = "silodrop-scanner"
 }
+variable "github_owner_id" {
+  description = "Numeric GitHub owner ID, as it appears in the OIDC sub claim (repo:OWNER@<this>/NAME@...)"
+  type        = string
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub repository ID, as it appears in the OIDC sub claim (repo:OWNER@.../NAME@<this>)"
+  type        = string
+}

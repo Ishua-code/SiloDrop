@@ -14,29 +14,9 @@ jobs:
     env:
       AWS_REGION: ap-south-1
       ECR_REPOSITORY: silodrop-scanner
-      FUNCTION_NAME: silodrop-scanner
+      FUNCTION_NAME: silodrop-tf-scanner
     steps:
       - uses: actions/checkout@v4
-
-      # TEMPORARY DEBUG STEP: prints what GitHub will send to AWS. Delete once the deploy works.
-      - name: Debug OIDC (remove afterwards)
-        env:
-          ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-        run: |
-          echo "role arn length: ${#ROLE} (expected 58)"
-          echo "role arn ends with: ${ROLE: -27}"
-          python3 - <<'PY'
-          import os, json, base64, urllib.request
-          req = urllib.request.Request(
-              os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sts.amazonaws.com",
-              headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]},
-          )
-          tok = json.load(urllib.request.urlopen(req))["value"]
-          p = tok.split(".")[1]
-          p += "=" * (-len(p) % 4)
-          c = json.loads(base64.urlsafe_b64decode(p))
-          print({k: c.get(k) for k in ("sub", "aud", "ref", "repository", "job_workflow_ref")})
-          PY
 
       - name: Build image
         run: docker build --provenance=false -t scanner-build src/scanner

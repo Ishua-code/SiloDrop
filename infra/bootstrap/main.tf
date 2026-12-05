@@ -16,6 +16,12 @@ data "aws_ecr_repository" "scanner" {
   name = var.scanner_ecr_repo
 }
 
+locals {
+  github_owner = split("/", var.github_repo)[0]
+  github_name  = split("/", var.github_repo)[1]
+  github_sub   = "repo:${local.github_owner}@${var.github_owner_id}/${local.github_name}@${var.github_repo_id}:ref:refs/heads/main"
+}
+
 # Tells AWS to trust tokens issued by GitHub. One per account: if apply says it
 # already exists, someone created it earlier and it must be imported instead.
 resource "aws_iam_openid_connect_provider" "github" {
@@ -46,7 +52,7 @@ resource "aws_iam_role" "github_deploy" {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub" = local.github_sub
         }
       }
     }]
@@ -94,3 +100,4 @@ resource "aws_iam_role_policy" "github_deploy" {
     ]
   })
 }
+
